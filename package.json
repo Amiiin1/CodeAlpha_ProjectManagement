@@ -1,0 +1,23 @@
+{
+  "name": "codealpha-projectmanagement",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ProjectHub - a collaborative project management tool (Trello-style) built with React, Express and SQLite. CodeAlpha Full Stack internship Task 3.",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c green,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "seed": "npm run seed -w server",
+    "seed:reset": "node server/src/seed.js --reset"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}
