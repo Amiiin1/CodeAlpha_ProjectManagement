@@ -5,6 +5,15 @@ import { PRIORITIES, relativeTime } from '../lib/format'
 import { Avatar } from './Avatar'
 import { Calendar, Check, Comment, Trash, X } from './Icons'
 
+// The POST response and the socket echo both carry the same comment, so merge by id
+// instead of appending twice.
+const mergeComment = (prev, comment) => {
+  if (!prev) return prev
+  const list = prev.comments || []
+  if (list.some((c) => c.id === comment.id)) return prev
+  return { ...prev, comments: [...list, comment], commentCount: (prev.commentCount || 0) + 1 }
+}
+
 export function TaskPanel ({ taskId, members, columns, onClose, onChange, onDeleted }) {
   const [task, setTask] = useState(null)
   const [title, setTitle] = useState('')
@@ -36,7 +45,7 @@ export function TaskPanel ({ taskId, members, columns, onClose, onChange, onDele
     if (!socket) return
     const onComment = ({ taskId: id, comment }) => {
       if (id !== taskId) return
-      setTask((prev) => (prev ? { ...prev, comments: [...prev.comments, comment], commentCount: (prev.commentCount || 0) + 1 } : prev))
+      setTask((prev) => mergeComment(prev, comment))
     }
     const onUpdated = ({ task: updated }) => {
       if (updated.id !== taskId) return
@@ -102,7 +111,7 @@ export function TaskPanel ({ taskId, members, columns, onClose, onChange, onDele
     setSending(true)
     try {
       const { comment } = await api(`/tasks/${taskId}/comments`, { method: 'POST', body: { body: draft.trim() } })
-      setTask((prev) => ({ ...prev, comments: [...prev.comments, comment], commentCount: (prev.commentCount || 0) + 1 }))
+      setTask((prev) => mergeComment(prev, comment))
       setDraft('')
       requestAnimationFrame(() => commentsEnd.current?.scrollIntoView({ behavior: 'smooth' }))
     } catch (err) {
